@@ -37,3 +37,29 @@ jobs:
             dist/WinAICheck-*.exe.sha256
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    needs: check
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'h18043421647-eng/win-ai-check' &&
+      github.event.head_commit.message == 'Release Win AI Check v1.0.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: WinAICheck-Windows-x64
+          path: dist
+      - name: Verify and publish the tested binary
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sha256sum --check WinAICheck-1.0.0.exe.sha256
+          gh release create v1.0.0 WinAICheck-1.0.0.exe WinAICheck-1.0.0.exe.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Win AI Check 1.0.0 · Windows x64" \
+            --notes "下载 WinAICheck-1.0.0.exe 即可运行，无需安装 Python。默认离线，可选检查 DSH 兼容性、NVIDIA 与 CUDA、本地模型容量和 API 延迟。仅在信任本机 PATH 时启用外部工具检测。程序未签名，请核对 SHA-256。Windows x64 · Chinese interface · No Python installation required."

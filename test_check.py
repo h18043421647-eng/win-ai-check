@@ -56,7 +56,8 @@ class Checks(unittest.TestCase):
     def test_default_scan_does_not_execute_or_connect(self):
         with patch("check.read_version") as read, patch("check.network_result") as request:
             rows = check.scan(which=lambda name: name + ".exe")
-        self.assertEqual([r.key for r in rows], list(check.TOOLS))
+        self.assertEqual([r.key for r in rows if r.key in check.TOOLS], list(check.TOOLS))
+        self.assertEqual([r.state for r in rows if r.key in ("smi", "cuda", "nvcc")], ["skip"] * 3)
         read.assert_not_called()
         request.assert_not_called()
 
@@ -68,7 +69,7 @@ class Checks(unittest.TestCase):
 
     def test_missing_optional_tools_not_errors(self):
         rows = check.scan(which=lambda k: k if k in check.BASIC else None)
-        self.assertEqual([r.state for r in rows], ["found"] * 4 + ["optional"] * 3)
+        self.assertEqual([r.state for r in rows if r.key in check.TOOLS], ["found"] * 4 + ["optional"] * 4)
 
     def test_unpaired_node_npm(self):
         node_only = check.discover(lambda k: k if k == "node" else None)

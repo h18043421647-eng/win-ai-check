@@ -12,8 +12,28 @@ def main():
         raise SystemExit("请在 Windows 上构建 Win AI Check。")
     root = Path(__file__).resolve().parent
     name = f"WinAICheck-{VERSION}"
+    icon = "assets/win-ai-check.ico"
+    info = root / "build" / "version.txt"
+    info.parent.mkdir(exist_ok=True)
+    version_tuple = tuple(map(int, VERSION.split("."))) + (0,)
+    info.write_text(f"""
+VSVersionInfo(
+    ffi=FixedFileInfo(filevers={version_tuple}, prodvers={version_tuple}, fileType=1),
+    kids=[
+        StringFileInfo([StringTable('040904B0', [
+            StringStruct('FileDescription', 'Win AI Check'),
+            StringStruct('ProductName', 'Win AI Check'),
+            StringStruct('FileVersion', '{VERSION}'),
+            StringStruct('ProductVersion', '{VERSION}'),
+            StringStruct('OriginalFilename', '{name}.exe')
+        ])]),
+        VarFileInfo([VarStruct('Translation', [1033, 1200])])
+    ]
+)
+""", encoding="utf8")
     subprocess.run([
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--noupx",
+        "--icon", icon, "--add-data", icon + ":assets", "--version-file", str(info),
         "--windowed", "--onefile", "--name", name, "gui.py",
     ], cwd=root, check=True)
     exe = root / "dist" / (name + ".exe")
