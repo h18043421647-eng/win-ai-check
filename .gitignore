@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 diagnosis.json
 .env*
+diagnosis-*.json
+.venv/
+build/
+dist/
+*.spec
